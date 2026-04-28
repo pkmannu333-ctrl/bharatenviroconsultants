@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BEC News Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --forest:#1a3022;--moss:#2d5a3d;--sage:#5a8a6a;
+  --mist:#c8dfd0;--gold:#c9a84c;--cream:#f5f0e8;
+  --ivory:#faf8f3;--red:#e74c3c;--blue:#3498db;
+}
+body{font-family:'DM Sans',sans-serif;background:#f0f2f5;min-height:100vh;}
+
+/* LOGIN */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:linear-gradient(160deg,var(--forest),var(--moss));
+  padding:1rem;
+}
+.login-card{
+  background:white;border-radius:12px;padding:2.5rem;
+  width:100%;max-width:380px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+.login-logo{text-align:center;margin-bottom:2rem;}
+.login-logo-icon{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--forest);display:inline-flex;
+  align-items:center;justify-content:center;
+  font-size:1.8rem;margin-bottom:0.8rem;
+}
+.login-logo h2{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--forest);}
+.login-logo p{font-size:0.75rem;color:#999;letter-spacing:0.08em;text-transform:uppercase;}
+.login-group{margin-bottom:1rem;}
+.login-group label{display:block;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--sage);margin-bottom:0.4rem;}
+.login-group input{
+  width:100%;padding:0.75rem 1rem;
+  border:1px solid #ddd;border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:0.9rem;
+  outline:none;transition:border-color 0.2s;
+}
+.login-group input:focus{border-color:var(--sage);}
+.login-btn{
+  width:100%;padding:0.85rem;background:var(--forest);
+  color:white;border:none;border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;
+  font-weight:500;cursor:pointer;letter-spacing:0.06em;
+  transition:background 0.2s;margin-top:0.5rem;
+}
+.login-btn:hover{background:var(--moss);}
+.login-error{color:var(--red);font-size:0.78rem;text-align:center;margin-top:0.8rem;display:none;}
+
+/* ADMIN PANEL */
+#admin-panel{display:none;}
+
+/* TOP BAR */
+.admin-topbar{
+  background:var(--forest);padding:0.9rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,0.3);
+}
+.admin-logo{display:flex;align-items:center;gap:0.6rem;}
+.admin-logo-icon{width:34px;height:34px;border-radius:50%;background:rgba(200,223,208,0.15);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.admin-logo-text{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--cream);}
+.admin-logo-sub{font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);}
+.topbar-right{display:flex;align-items:center;gap:1rem;}
+.news-count-badge{
+  background:var(--gold);color:var(--forest);
+  font-size:0.72rem;font-weight:600;
+  padding:0.3rem 0.8rem;border-radius:20px;
+}
+.logout-btn{
+  background:rgba(200,223,208,0.1);color:var(--mist);
+  border:1px solid rgba(200,223,208,0.2);border-radius:4px;
+  padding:0.4rem 0.9rem;font-family:'DM Sans',sans-serif;
+  font-size:0.75rem;cursor:pointer;transition:all 0.2s;
+}
+.logout-btn:hover{background:rgba(200,223,208,0.2);}
+
+/* MAIN LAYOUT */
+.admin-body{
+  display:grid;grid-template-columns:1fr 380px;
+  gap:1.5rem;padding:1.5rem;max-width:1100px;
+  margin:0 auto;
+}
+
+/* POST COMPOSER */
+.composer-card{
+  background:white;border-radius:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+  overflow:hidden;margin-bottom:1.5rem;
+}
+.composer-header{
+  background:var(--forest);padding:1.2rem 1.5rem;
+  display:flex;align-items:center;gap:0.8rem;
+}
+.composer-header h2{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--cream);font-weight:400;}
+.composer-body{padding:1.5rem;}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--sage);margin-bottom:0.4rem;font-weight:500;}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:0.7rem 0.9rem;
+  border:1px solid #e0e0e0;border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;
+  color:#333;outline:none;transition:border-color 0.2s;
+  background:var(--ivory);
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:var(--sage);background:white;
+}
+.form-group textarea{min-height:120px;resize:vertical;line-height:1.6;}
+.form-group textarea.tall{min-height:200px;}
+
+/* Category pills */
+.cat-pills{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;}
+.cat-pill{
+  padding:0.3rem 0.9rem;border-radius:20px;border:1px solid #ddd;
+  background:white;font-family:'DM Sans',sans-serif;
+  font-size:0.75rem;cursor:pointer;transition:all 0.2s;color:#666;
+}
+.cat-pill.selected{background:var(--forest);color:white;border-color:var(--forest);}
+
+/* Image upload area */
+.img-upload{
+  border:2px dashed #ddd;border-radius:8px;
+  padding:1.5rem;text-align:center;cursor:pointer;
+  transition:border-color 0.2s;background:var(--ivory);
+  margin-bottom:1rem;
+}
+.img-upload:hover{border-color:var(--sage);}
+.img-upload-icon{font-size:2rem;margin-bottom:0.5rem;}
+.img-upload p{font-size:0.8rem;color:#999;}
+.img-upload input{display:none;}
+
+/* Action buttons */
+.composer-actions{
+  display:flex;gap:0.8rem;padding:1rem 1.5rem;
+  background:#fafafa;border-top:1px solid #eee;
+}
+.btn-post{
+  flex:1;padding:0.85rem;background:var(--forest);
+  color:white;border:none;border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;
+  font-weight:500;cursor:pointer;transition:background 0.2s;
+  letter-spacing:0.05em;
+}
+.btn-post:hover{background:var(--moss);}
+.btn-draft{
+  padding:0.85rem 1.5rem;background:white;
+  color:#666;border:1px solid #ddd;border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-draft:hover{border-color:var(--sage);color:var(--sage);}
+.btn-clear{
+  padding:0.85rem 1.2rem;background:white;
+  color:var(--red);border:1px solid #fcc;border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;
+  cursor:pointer;
+}
+
+/* POSTED NEWS FEED */
+.feed-card{
+  background:white;border-radius:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+  overflow:hidden;
+}
+.feed-header{
+  padding:1rem 1.5rem;border-bottom:1px solid #f0f0f0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.feed-header h3{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--forest);}
+.feed-empty{padding:3rem;text-align:center;color:#bbb;}
+.feed-empty-icon{font-size:3rem;margin-bottom:0.8rem;}
+.feed-empty p{font-size:0.85rem;}
+
+.news-post{
+  padding:1.2rem 1.5rem;border-bottom:1px solid #f5f5f5;
+  transition:background 0.2s;
+}
+.news-post:last-child{border-bottom:none;}
+.news-post:hover{background:#fafafa;}
+.post-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:0.6rem;}
+.post-cat{
+  font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;
+  background:var(--mist);color:var(--forest);
+  padding:0.2rem 0.6rem;border-radius:2px;
+  flex-shrink:0;margin-top:2px;
+}
+.post-title{font-size:0.9rem;font-weight:500;color:var(--forest);line-height:1.4;flex:1;}
+.post-actions{display:flex;gap:0.4rem;flex-shrink:0;}
+.post-action-btn{
+  width:28px;height:28px;border-radius:4px;border:none;
+  cursor:pointer;font-size:0.85rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;
+}
+.btn-edit{background:#e8f4fd;color:var(--blue);}
+.btn-edit:hover{background:#bee3f8;}
+.btn-delete{background:#fef0f0;color:var(--red);}
+.btn-delete:hover{background:#fed7d7;}
+.post-body{font-size:0.78rem;color:#777;line-height:1.6;margin-bottom:0.6rem;}
+.post-meta{display:flex;gap:1rem;font-size:0.68rem;color:#bbb;}
+.post-status{
+  font-size:0.65rem;padding:0.15rem 0.5rem;border-radius:10px;
+  font-weight:500;
+}
+.status-published{background:#e8f5e9;color:#2e7d32;}
+.status-draft{background:#fff3e0;color:#e65100;}
+
+/* SIDEBAR WIDGETS */
+.sidebar-widget{
+  background:white;border-radius:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+  padding:1.2rem;margin-bottom:1.2rem;
+}
+.widget-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;color:var(--forest);
+  margin-bottom:1rem;padding-bottom:0.6rem;
+  border-bottom:1px solid #f0f0f0;
+}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;}
+.stat-box{
+  background:var(--ivory);border-radius:8px;
+  padding:1rem;text-align:center;
+}
+.stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem;font-weight:600;color:var(--forest);line-height:1;
+}
+.stat-lbl{font-size:0.65rem;color:#999;letter-spacing:0.08em;text-transform:uppercase;margin-top:0.2rem;}
+
+.tip-item{display:flex;gap:0.6rem;align-items:flex-start;padding:0.5rem 0;border-bottom:1px solid #f5f5f5;}
+.tip-item:last-child{border-bottom:none;}
+.tip-icon{font-size:1rem;flex-shrink:0;margin-top:1px;}
+.tip-text{font-size:0.78rem;color:#666;line-height:1.5;}
+
+.quick-btn{
+  width:100%;padding:0.7rem;border:none;border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:0.8rem;
+  cursor:pointer;margin-bottom:0.5rem;display:flex;
+  align-items:center;gap:0.5rem;
+  transition:all 0.2s;
+}
+.quick-btn:last-child{margin-bottom:0;}
+.qb-green{background:var(--forest);color:white;}
+.qb-green:hover{background:var(--moss);}
+.qb-outline{background:white;color:var(--forest);border:1px solid #ddd;}
+.qb-outline:hover{border-color:var(--sage);}
+
+/* Toast notification */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:999;
+  background:var(--forest);color:white;
+  padding:1rem 1.5rem;border-radius:8px;
+  font-size:0.85rem;display:flex;align-items:center;gap:0.6rem;
+  box-shadow:0 8px 24px rgba(0,0,0,0.2);
+  transform:translateY(100px);opacity:0;
+  transition:all 0.3s ease;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:var(--moss);}
+.toast.error{background:var(--red);}
+
+/* Preview modal */
+.preview-modal{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,0.7);
+  align-items:center;justify-content:center;padding:1rem;
+}
+.preview-modal.open{display:flex;}
+.preview-box{
+  background:white;border-radius:12px;
+  max-width:600px;width:100%;max-height:80vh;
+  overflow-y:auto;
+}
+.preview-header{
+  background:var(--forest);padding:1.2rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;
+}
+.preview-header h3{font-family:'Cormorant Garamond',serif;color:var(--cream);font-size:1.1rem;font-weight:400;}
+.preview-close{background:none;border:none;color:var(--mist);font-size:1.3rem;cursor:pointer;}
+.preview-body{padding:1.5rem;}
+.preview-tag{font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;background:var(--mist);color:var(--forest);padding:0.2rem 0.6rem;border-radius:2px;display:inline-block;margin-bottom:0.8rem;}
+.preview-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--forest);margin-bottom:0.8rem;line-height:1.3;}
+.preview-meta{font-size:0.72rem;color:#aaa;margin-bottom:1rem;}
+.preview-content{font-size:0.88rem;color:#555;line-height:1.8;white-space:pre-wrap;}
+
+@media(max-width:768px){
+  .admin-body{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .admin-topbar{padding:0.8rem 1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🌿</div>
+      <h2>BEC News Admin</h2>
+      <p>Bharat Environment Consultants</p>
+    </div>
+    <div class="login-group">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Enter username" onkeypress="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="login-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password" onkeypress="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Login to Admin Panel</button>
+    <div class="login-error" id="login-error">❌ Incorrect username or password</div>
+    <p style="font-size:0.7rem;color:#ccc;text-align:center;margin-top:1.5rem;">Default: admin / bec@2025</p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel">
+
+  <!-- TOP BAR -->
+  <div class="admin-topbar">
+    <div class="admin-logo">
+      <div class="admin-logo-icon">🌿</div>
+      <div>
+        <div class="admin-logo-text">BEC News Admin</div>
+        <div class="admin-logo-sub">Environment News Portal</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="news-count-badge" id="news-count-badge">0 News Posts</span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="admin-body">
+
+    <!-- LEFT: COMPOSER + FEED -->
+    <div>
+      <!-- COMPOSER -->
+      <div class="composer-card">
+        <div class="composer-header">
+          <span style="font-size:1.3rem;">✍️</span>
+          <h2>Post New Environment News</h2>
+        </div>
+        <div class="composer-body">
+
+          <!-- Title -->
+          <div class="form-group">
+            <label>News Headline *</label>
+            <input type="text" id="post-title" placeholder="e.g. CPCB Issues New Guidelines for Industrial Effluent 2025"/>
+          </div>
+
+          <!-- Category -->
+          <div class="form-group">
+            <label>Category *</label>
+            <div class="cat-pills">
+              <div class="cat-pill" onclick="selectCat(this,'CPCB Notification')">🏛️ CPCB</div>
+              <div class="cat-pill" onclick="selectCat(this,'MoEFCC Update')">🌿 MoEFCC</div>
+              <div class="cat-pill" onclick="selectCat(this,'ESG & BRSR')">📊 ESG</div>
+              <div class="cat-pill" onclick="selectCat(this,'Water Management')">💧 Water</div>
+              <div class="cat-pill" onclick="selectCat(this,'Waste Management')">♻️ Waste</div>
+              <div class="cat-pill" onclick="selectCat(this,'Climate Policy')">🌡️ Climate</div>
+              <div class="cat-pill" onclick="selectCat(this,'Industry News')">🏭 Industry</div>
+              <div class="cat-pill" onclick="selectCat(this,'State Notification')">📋 State</div>
+              <div class="cat-pill" onclick="selectCat(this,'Forest & Wildlife')">🌲 Forest</div>
+              <div class="cat-pill" onclick="selectCat(this,'Air Quality')">🌬️ Air</div>
+            </div>
+            <input type="hidden" id="post-category" value=""/>
+          </div>
+
+          <!-- Source -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Source / Authority</label>
+              <input type="text" id="post-source" placeholder="e.g. CPCB Notification No. XYZ/2025"/>
+            </div>
+            <div class="form-group">
+              <label>News Date</label>
+              <input type="date" id="post-date"/>
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div class="form-group">
+            <label>Short Summary * (shown on news card)</label>
+            <textarea id="post-summary" placeholder="Write a 2-3 line summary of the news that will appear on the news listing page..."></textarea>
+          </div>
+
+          <!-- Full Article -->
+          <div class="form-group">
+            <label>Full Article Content *</label>
+            <textarea class="tall" id="post-content" placeholder="Write the complete news article here. You can use multiple paragraphs.
+
+Key points to include:
+• What happened
+• Who is affected  
+• What industries must do
+• Deadline if any
+• How BEC can help"></textarea>
+          </div>
+
+          <!-- Key Points -->
+          <div class="form-group">
+            <label>Key Bullet Points (one per line)</label>
+            <textarea id="post-bullets" placeholder="BOD limits reduced from 30 mg/L to 20 mg/L&#10;ZLD mandatory for textile units&#10;Compliance deadline: December 2025&#10;CEMS installation required for large industries"></textarea>
+          </div>
+
+          <!-- Read Time -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Read Time</label>
+              <select id="post-readtime">
+                <option value="2 min read">2 min read</option>
+                <option value="3 min read" selected>3 min read</option>
+                <option value="4 min read">4 min read</option>
+                <option value="5 min read">5 min read</option>
+                <option value="6 min read">6 min read</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Breaking News?</label>
+              <select id="post-breaking">
+                <option value="no">No — Regular News</option>
+                <option value="yes">Yes — Mark as Breaking</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="composer-actions">
+          <button class="btn-post" onclick="publishPost()">🚀 Publish News</button>
+          <button class="btn-draft" onclick="saveDraft()">💾 Save Draft</button>
+          <button class="btn-draft" onclick="previewPost()">👁️ Preview</button>
+          <button class="btn-clear" onclick="clearForm()">✕</button>
+        </div>
+      </div>
+
+      <!-- NEWS FEED -->
+      <div class="feed-card">
+        <div class="feed-header">
+          <h3>Published News</h3>
+          <span style="font-size:0.75rem;color:#999;" id="feed-count">0 articles</span>
+        </div>
+        <div id="news-feed">
+          <div class="feed-empty">
+            <div class="feed-empty-icon">📰</div>
+            <p>No news posted yet.<br/>Use the form above to post your first article!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div>
+
+      <!-- Stats -->
+      <div class="sidebar-widget">
+        <div class="widget-title">📊 News Statistics</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Total Posts</div></div>
+          <div class="stat-box"><div class="stat-num" id="stat-published">0</div><div class="stat-lbl">Published</div></div>
+          <div class="stat-box"><div class="stat-num" id="stat-drafts">0</div><div class="stat-lbl">Drafts</div></div>
+          <div class="stat-box"><div class="stat-num" id="stat-breaking">0</div><div class="stat-lbl">Breaking</div></div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="sidebar-widget">
+        <div class="widget-title">⚡ Quick Actions</div>
+        <button class="quick-btn qb-green" onclick="window.open('news.html','_blank')">🌐 View News Page</button>
+        <button class="quick-btn qb-green" onclick="window.open('index.html','_blank')">🏠 View Main Website</button>
+        <button class="quick-btn qb-outline" onclick="exportAllNews()">📥 Export All News (JSON)</button>
+        <button class="quick-btn qb-outline" onclick="clearAllNews()">🗑️ Clear All News</button>
+      </div>
+
+      <!-- Tips -->
+      <div class="sidebar-widget">
+        <div class="widget-title">💡 Posting Tips</div>
+        <div class="tip-item"><span class="tip-icon">📰</span><span class="tip-text">Post news regularly — 2-3 times per week boosts Google ranking significantly</span></div>
+        <div class="tip-item"><span class="tip-icon">🔍</span><span class="tip-text">Use keywords like "CPCB", "MoEFCC", "environment compliance" in headlines</span></div>
+        <div class="tip-item"><span class="tip-icon">⚡</span><span class="tip-text">Mark urgent regulatory updates as "Breaking News" to attract more clicks</span></div>
+        <div class="tip-item"><span class="tip-icon">📋</span><span class="tip-text">Always add bullet points — they make articles easier to read on mobile</span></div>
+        <div class="tip-item"><span class="tip-icon">🌐</span><span class="tip-text">Share each news article on LinkedIn and WhatsApp to drive traffic</span></div>
+      </div>
+
+      <!-- News Sources -->
+      <div class="sidebar-widget">
+        <div class="widget-title">📌 News Sources to Follow</div>
+        <div class="tip-item"><span class="tip-icon">🏛️</span><span class="tip-text"><strong>cpcb.nic.in</strong> — CPCB notifications</span></div>
+        <div class="tip-item"><span class="tip-icon">🌿</span><span class="tip-text"><strong>moef.gov.in</strong> — MoEFCC circulars</span></div>
+        <div class="tip-item"><span class="tip-icon">⚖️</span><span class="tip-text"><strong>greentribunal.gov.in</strong> — NGT orders</span></div>
+        <div class="tip-item"><span class="tip-icon">📊</span><span class="tip-text"><strong>sebi.gov.in</strong> — ESG & BRSR updates</span></div>
+        <div class="tip-item"><span class="tip-icon">📰</span><span class="tip-text"><strong>downtoearth.org.in</strong> — Environment news</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="preview-modal" id="preview-modal" onclick="if(event.target===this)closePreview()">
+  <div class="preview-box">
+    <div class="preview-header">
+      <h3>Article Preview</h3>
+      <button class="preview-close" onclick="closePreview()">✕</button>
+    </div>
+    <div class="preview-body">
+      <div class="preview-tag" id="preview-tag"></div>
+      <div class="preview-title" id="preview-title"></div>
+      <div class="preview-meta" id="preview-meta"></div>
+      <div class="preview-content" id="preview-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── AUTH ──
+var ADMIN_USER = 'admin';
+var ADMIN_PASS = 'bec@2025';
+
+function doLogin() {
+  var u = document.getElementById('username').value;
+  var p = document.getElementById('password').value;
+  if(u === ADMIN_USER && p === ADMIN_PASS) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    loadFeed();
+    setTodayDate();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+
+function doLogout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+}
+
+function setTodayDate() {
+  var today = new Date().toISOString().split('T')[0];
+  document.getElementById('post-date').value = today;
+}
+
+// ── CATEGORY ──
+var selectedCat = '';
+function selectCat(el, cat) {
+  document.querySelectorAll('.cat-pill').forEach(function(p){ p.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedCat = cat;
+  document.getElementById('post-category').value = cat;
+}
+
+// ── NEWS STORAGE ──
+function getNews() {
+  try { return JSON.parse(localStorage.getItem('bec_news') || '[]'); } catch(e) { return []; }
+}
+function saveNews(news) {
+  localStorage.setItem('bec_news', JSON.stringify(news));
+  updateStats();
+}
+
+// ── PUBLISH ──
+function publishPost() {
+  var title = document.getElementById('post-title').value.trim();
+  var summary = document.getElementById('post-summary').value.trim();
+  var content = document.getElementById('post-content').value.trim();
+  var category = document.getElementById('post-category').value || 'Environment News';
+  var source = document.getElementById('post-source').value.trim();
+  var date = document.getElementById('post-date').value;
+  var readtime = document.getElementById('post-readtime').value;
+  var breaking = document.getElementById('post-breaking').value;
+  var bullets = document.getElementById('post-bullets').value.trim();
+
+  if(!title) { showToast('Please enter a news headline', 'error'); return; }
+  if(!summary) { showToast('Please enter a short summary', 'error'); return; }
+  if(!content) { showToast('Please enter the full article content', 'error'); return; }
+
+  var news = getNews();
+  var post = {
+    id: Date.now(),
+    title: title,
+    summary: summary,
+    content: content,
+    category: category,
+    source: source,
+    date: date || new Date().toISOString().split('T')[0],
+    readtime: readtime,
+    breaking: breaking === 'yes',
+    bullets: bullets ? bullets.split('\n').filter(function(b){ return b.trim(); }) : [],
+    status: 'published',
+    createdAt: new Date().toISOString()
+  };
+
+  news.unshift(post);
+  saveNews(news);
+  loadFeed();
+  clearForm();
+  showToast('✅ News published successfully!', 'success');
+}
+
+// ── SAVE DRAFT ──
+function saveDraft() {
+  var title = document.getElementById('post-title').value.trim();
+  if(!title) { showToast('Please enter a headline first', 'error'); return; }
+
+  var news = getNews();
+  var post = {
+    id: Date.now(),
+    title: title,
+    summary: document.getElementById('post-summary').value.trim(),
+    content: document.getElementById('post-content').value.trim(),
+    category: document.getElementById('post-category').value || 'Draft',
+    source: document.getElementById('post-source').value.trim(),
+    date: document.getElementById('post-date').value,
+    readtime: document.getElementById('post-readtime').value,
+    breaking: false,
+    bullets: [],
+    status: 'draft',
+    createdAt: new Date().toISOString()
+  };
+
+  news.unshift(post);
+  saveNews(news);
+  loadFeed();
+  clearForm();
+  showToast('💾 Draft saved!', 'success');
+}
+
+// ── LOAD FEED ──
+function loadFeed() {
+  var news = getNews();
+  var feed = document.getElementById('news-feed');
+
+  if(news.length === 0) {
+    feed.innerHTML = '<div class="feed-empty"><div class="feed-empty-icon">📰</div><p>No news posted yet.<br/>Use the form above to post your first article!</p></div>';
+    document.getElementById('feed-count').textContent = '0 articles';
+    updateStats();
+    return;
+  }
+
+  document.getElementById('feed-count').textContent = news.length + ' article' + (news.length !== 1 ? 's' : '');
+
+  feed.innerHTML = news.map(function(post) {
+    var dateStr = post.date ? new Date(post.date).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '';
+    return '<div class="news-post">' +
+      '<div class="post-header">' +
+        '<span class="post-cat">' + (post.breaking ? '🔴 ' : '') + post.category + '</span>' +
+        '<div class="post-title">' + post.title + '</div>' +
+        '<div class="post-actions">' +
+          '<button class="post-action-btn btn-edit" onclick="editPost(' + post.id + ')" title="Edit">✏️</button>' +
+          '<button class="post-action-btn btn-delete" onclick="deletePost(' + post.id + ')" title="Delete">🗑️</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="post-body">' + (post.summary || '').substring(0, 120) + (post.summary && post.summary.length > 120 ? '...' : '') + '</div>' +
+      '<div class="post-meta">' +
+        '<span>📅 ' + dateStr + '</span>' +
+        '<span>⏱ ' + post.readtime + '</span>' +
+        '<span class="post-status status-' + post.status + '">' + (post.status === 'published' ? '✅ Published' : '💾 Draft') + '</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  updateStats();
+}
+
+// ── DELETE ──
+function deletePost(id) {
+  if(!confirm('Delete this news post?')) return;
+  var news = getNews().filter(function(p){ return p.id !== id; });
+  saveNews(news);
+  loadFeed();
+  showToast('🗑️ Post deleted', 'success');
+}
+
+// ── EDIT ──
+function editPost(id) {
+  var news = getNews();
+  var post = news.find(function(p){ return p.id === id; });
+  if(!post) return;
+
+  document.getElementById('post-title').value = post.title || '';
+  document.getElementById('post-summary').value = post.summary || '';
+  document.getElementById('post-content').value = post.content || '';
+  document.getElementById('post-source').value = post.source || '';
+  document.getElementById('post-date').value = post.date || '';
+  document.getElementById('post-bullets').value = (post.bullets || []).join('\n');
+
+  // Select category
+  document.querySelectorAll('.cat-pill').forEach(function(p){
+    p.classList.remove('selected');
+    if(p.innerText.includes(post.category)) p.classList.add('selected');
+  });
+  selectedCat = post.category;
+  document.getElementById('post-category').value = post.category;
+
+  // Delete old post
+  var filtered = news.filter(function(p){ return p.id !== id; });
+  saveNews(filtered);
+  loadFeed();
+
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  showToast('✏️ Post loaded for editing', 'success');
+}
+
+// ── PREVIEW ──
+function previewPost() {
+  var title = document.getElementById('post-title').value.trim();
+  var category = document.getElementById('post-category').value || 'Environment News';
+  var date = document.getElementById('post-date').value;
+  var readtime = document.getElementById('post-readtime').value;
+  var content = document.getElementById('post-content').value.trim();
+  var bullets = document.getElementById('post-bullets').value.trim();
+
+  if(!title) { showToast('Enter a headline to preview', 'error'); return; }
+
+  document.getElementById('preview-tag').textContent = category;
+  document.getElementById('preview-title').textContent = title;
+  document.getElementById('preview-meta').textContent = '📅 ' + (date || 'Today') + '  |  ⏱ ' + readtime;
+
+  var previewText = content;
+  if(bullets) {
+    previewText += '\n\nKey Points:\n' + bullets.split('\n').filter(Boolean).map(function(b){ return '• ' + b; }).join('\n');
+  }
+  document.getElementById('preview-content').textContent = previewText;
+  document.getElementById('preview-modal').classList.add('open');
+}
+
+function closePreview() {
+  document.getElementById('preview-modal').classList.remove('open');
+}
+
+// ── CLEAR FORM ──
+function clearForm() {
+  document.getElementById('post-title').value = '';
+  document.getElementById('post-summary').value = '';
+  document.getElementById('post-content').value = '';
+  document.getElementById('post-source').value = '';
+  document.getElementById('post-bullets').value = '';
+  document.getElementById('post-breaking').value = 'no';
+  document.querySelectorAll('.cat-pill').forEach(function(p){ p.classList.remove('selected'); });
+  selectedCat = '';
+  document.getElementById('post-category').value = '';
+  setTodayDate();
+}
+
+// ── STATS ──
+function updateStats() {
+  var news = getNews();
+  var published = news.filter(function(p){ return p.status === 'published'; }).length;
+  var drafts = news.filter(function(p){ return p.status === 'draft'; }).length;
+  var breaking = news.filter(function(p){ return p.breaking; }).length;
+  document.getElementById('stat-total').textContent = news.length;
+  document.getElementById('stat-published').textContent = published;
+  document.getElementById('stat-drafts').textContent = drafts;
+  document.getElementById('stat-breaking').textContent = breaking;
+  document.getElementById('news-count-badge').textContent = news.length + ' News Post' + (news.length !== 1 ? 's' : '');
+}
+
+// ── EXPORT ──
+function exportAllNews() {
+  var news = getNews();
+  if(news.length === 0) { showToast('No news to export', 'error'); return; }
+  var blob = new Blob([JSON.stringify(news, null, 2)], {type: 'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'BEC_News_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  showToast('📥 News exported!', 'success');
+}
+
+// ── CLEAR ALL ──
+function clearAllNews() {
+  if(!confirm('Delete ALL news posts? This cannot be undone!')) return;
+  localStorage.removeItem('bec_news');
+  loadFeed();
+  showToast('🗑️ All news cleared', 'success');
+}
+
+// ── TOAST ──
+function showToast(msg, type) {
+  var toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show ' + (type || '');
+  setTimeout(function(){ toast.className = 'toast'; }, 3000);
+}
+
+// Init
+window.addEventListener('load', function(){
+  updateStats();
+});
+</script>
+</body>
+</html>
